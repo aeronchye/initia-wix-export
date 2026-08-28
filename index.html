@@ -658,5 +658,21 @@ footer.site-footer { border-top:1px solid var(--border); }
   });
 })();
 </script>
+<script>
+(function(){
+  // When embedded (e.g. Wix's "Embed a Site" iframe), target="_blank" links
+  // opened from inside the sandboxed iframe get their popup sandboxed too,
+  // which sites enforcing Cross-Origin-Opener-Policy (e.g. Instagram) then
+  // refuse to load (ERR_BLOCKED_BY_RESPONSE). Route the open request up to
+  // the real top-level page instead, which isn't sandboxed.
+  if (window.top === window.self) return;
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[target="_blank"]');
+    if (!a || !a.href) return;
+    e.preventDefault();
+    window.parent.postMessage({ type: 'initia-open-external', url: a.href }, '*');
+  }, true);
+})();
+</script>
 </body>
 </html>
